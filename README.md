@@ -50,7 +50,7 @@ bash infra/setup_sprites.sh
 bash infra/deploy_control.sh
 ```
 
-**Box + OpenRouter:** Box requires OAuth in the Fly dashboard (`Sprites → Connectors → Box`); create `/Bulkhead-Inbox` and `/Bulkhead-Verified` folders and set `BOX_INBOX_FOLDER_ID` / `BOX_VERIFIED_FOLDER_ID`. Managed OpenRouter is provisioned by `setup_sprites.sh`; if the provider returns `502`, the deterministic Markdown dossier fallback still works and verdicts are unaffected.
+**Box + OpenRouter:** Box requires OAuth in the Fly dashboard (`Sprites → Connectors → Box`); create `/Bulkhead-Inbox` and `/Bulkhead-Verified` folders and set `BOX_INBOX_FOLDER_ID` / `BOX_VERIFIED_FOLDER_ID`. Managed OpenRouter is provisioned via `POST /v1/oauth/connections/provision {"provider":"openrouter"}` and defaults to `LLM_MODEL=openrouter/free` (free-tier routing, no credits required). Adding prepaid credits in the connector dashboard unlocks paid models by changing `LLM_MODEL`; if the LLM is unavailable, the deterministic Markdown dossier fallback still works and verdicts are unaffected.
 
 **Verified platform notes:** `POST /restore` requires an org-level token caveated with `sprite: bulkhead-chamber` (a `ttl`-narrowed child token gets `403`); egress audit records land with up to ~1 minute of lag, so the control plane polls briefly after rewind to attach real `policy_denied` proof.
 

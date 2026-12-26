@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     box_inbox_folder_id: str = "0"
     box_verified_folder_id: str = "0"
     openrouter_connection_id: str = ""
-    llm_model: str = "openai/gpt-4o-mini"
+    llm_model: str = "openrouter/free"
     db_path: str = "/data/bulkhead.db"
     detonation_timeout_ms: int = 15000
     max_upload_bytes: int = 26214400  # 25 MB (below 32 MB Connector cap)
