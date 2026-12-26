@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+:root {
+  /* Tactile Blast Chamber — Anodized Graphite */
+  --bg-chassis: #111317;
+  --bg-panel: #16191F;
+  --bg-panel-hover: #1D2129;
+  --border-seam: #262A33;
+  --ink-primary: #F0F2F6;
+  --ink-secondary: #B4BAC6;
+  --ink-muted: #727887;
+
+  --bg-chamber: #07080A;
+  --bg-chamber-elevated: #0E1015;
+  --border-chamber: #1C2029;
+  --chamber-ink: #E6E8EE;
+  --chamber-muted: #7C8292;
+
+  --signal-orange: #FF4D00;
+  --signal-orange-dim: rgba(255, 77, 0, 0.16);
+  --signal-emerald: #10B981;
+  --signal-emerald-dim: rgba(16, 185, 129, 0.16);
+  --signal-amber: #F59E0B;
+  --signal-amber-dim: rgba(245, 158, 11, 0.16);
+
+  --ease-mech: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button {
+  color: inherit;
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 1px solid var(--signal-orange);
+  outline-offset: -1px;
+}
+
+body {
+  background: var(--bg-chassis);
+  color: var(--ink-primary);
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  margin: 0;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-tech {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.micro-label {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+}
+
+.section-label {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-primary);
+}
+
+.verdict-numeral {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border: 1px solid var(--border-seam);
+  border-radius: 2px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 9px;
+  line-height: 1;
+  color: var(--ink-muted);
+}
+
+.led {
+  width: 6px;
+  height: 6px;
+  border-radius: 0;
+  flex: none;
+}
+
+/* Recessed chamber well: inset bevel only, never an external drop shadow. */
+.chamber-well {
+  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.7), inset 0 0 0 1px var(--border-chamber);
+}
+
+.terminal-scroll::-webkit-scrollbar,
+.queue-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.terminal-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-chamber);
+}
+.queue-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-seam);
+}
+.terminal-scroll::-webkit-scrollbar-track,
+.queue-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dossier-body h1,
+.dossier-body h2,
+.dossier-body h3 {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

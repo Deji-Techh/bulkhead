@@ -1,4 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#dc2626"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="32" font-weight="600" fill="#ffffff">B</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" aria-label="Bulkhead">
+  <g fill="#111215">
+    <path d="M32 0 L54.2 9.6 L57.6 17.6 H31.9 L20.4 29.1 V11.7 Z"/>
+    <path d="M32 0 L54.2 9.6 L57.6 17.6 H31.9 L20.4 29.1 V11.7 Z" transform="rotate(90 32 32)"/>
+    <path d="M32 0 L54.2 9.6 L57.6 17.6 H31.9 L20.4 29.1 V11.7 Z" transform="rotate(180 32 32)"/>
+    <path d="M32 0 L54.2 9.6 L57.6 17.6 H31.9 L20.4 29.1 V11.7 Z" transform="rotate(270 32 32)"/>
+  </g>
+  <path d="M32 21.9 L42.1 32 L32 42.1 L21.9 32 Z" fill="#FF4D00"/>
 </svg>
