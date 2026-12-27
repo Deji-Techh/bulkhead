@@ -12,7 +12,7 @@ A zero-trust detonation airlock for PDFs, ZIP archives, and Python/Shell scripts
 2. **Credential-Free Connectors:** Zero API keys on the chamber. Box and Managed OpenRouter calls route through Fly's internal Connector Gateway (`http://sprite.internal/v1/gateway/...`).
 3. **Least-Privilege Sprite-Pinned Token:** Control holds a token minted by `POST /v1/tokens` with `{"sprite": "bulkhead-chamber"}` — bound to that single Sprite (needed for `POST /restore`, which Sprites 2 restricts to org-level tokens), with no org-wide access and no access to `bulkhead-control`.
 4. **Let Code Decide, Let the Model Explain:** Verdict (`CLEAN` / `SUSPICIOUS` / `HOSTILE`) and `risk_score` (0–100) are 100% deterministic Python rules. The LLM only formats the Forensic Dossier and can never downgrade a verdict.
-5. **Sub-Second Rewind + Egress Proof:** After each detonation, control exports Fly's Egress Audit API, computes the dirty filesystem diff, and calls `POST /restore` to return to golden checkpoint `v1` — proving `T-0 hash === T+2 hash` (`0 bytes persisted`).
+5. **Fast Rewind + Egress Proof:** After each detonation, control exports Fly's Egress Audit API, computes the dirty filesystem diff, and calls `POST /restore` to return to golden checkpoint `v1` — proving `T-0 hash === T+2 hash` (`0 bytes persisted`).
 
 ## Single-Screen Blast Chamber UI
 
