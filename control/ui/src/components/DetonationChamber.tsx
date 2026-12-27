@@ -65,6 +65,7 @@ export function DetonationChamber({
 
   return (
     <section
+      data-tour="chamber"
       className="flex-1 min-w-0 flex flex-col min-h-0 border-r hairline-chamber"
       style={{ background: "var(--bg-chamber)", color: "var(--chamber-ink)" }}
     >

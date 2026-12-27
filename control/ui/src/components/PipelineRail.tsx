@@ -55,7 +55,7 @@ export function PipelineRail({ status, events }: { status: RunStatus | "IDLE"; e
   }
 
   return (
-    <div className="h-9 shrink-0 border-b hairline surface-chassis flex items-stretch">
+    <div data-tour="rail" className="h-9 shrink-0 border-b hairline surface-chassis flex items-stretch">
       {STAGES.map((stage, idx) => {
         const isActive = activeIndex === idx;
         const isDone = status === "COMPLETE" && (activeIndex < idx || activeIndex === -1);

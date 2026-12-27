@@ -29,7 +29,7 @@ export function TimeTravelScrubber({
   const equal = !!diff && diff.baseline_hash === diff.post_rollback_hash;
 
   return (
-    <div className="shrink-0 border-t hairline-chamber" style={{ background: "var(--bg-chamber-elevated)" }}>
+    <div data-tour="scrubber" className="shrink-0 border-t hairline-chamber" style={{ background: "var(--bg-chamber-elevated)" }}>
       <div className="relative flex items-stretch border-b hairline-chamber">
         {POSITIONS.map((pos, idx) => {
           const active = value === pos.key;

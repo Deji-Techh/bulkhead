@@ -107,9 +107,32 @@ class BoxClient:
             "attributes": (None, attributes, "application/json"),
             "file": (safe, markdown.encode("utf-8"), "text/markdown"),
         }
-        resp = await self._client.post(
-            f"{self._box_base(conn)}/upload/files/content", files=files
-        )
+        base = self._box_base(conn)
+        resp = await self._client.post(f"{base}/upload/files/content", files=files)
+        if resp.status_code == 409:
+            # Box returns item_name_in_use for repeat detonations of the same
+            # artifact; update the existing dossier version instead of failing.
+            try:
+                body = resp.json()
+                conflict = (body.get("context_info") or {}).get("conflicts") or {}
+                file_id = str(conflict.get("id") or "")
+                if body.get("code") == "item_name_in_use" and file_id:
+                    update = await self._client.post(
+                        f"{base}/upload/files/{file_id}/content",
+                        files={
+                            "attributes": (None, json.dumps({"name": safe}), "application/json"),
+                            "file": (safe, markdown.encode("utf-8"), "text/markdown"),
+                        },
+                    )
+                    if update.status_code < 400:
+                        return f"https://app.box.com/file/{file_id}"
+                    raise RuntimeError(
+                        f"box_upload_http_{update.status_code}: {update.text[:300]}"
+                    )
+            except RuntimeError:
+                raise
+            except Exception:
+                pass
         if resp.status_code >= 400:
             raise RuntimeError(f"box_upload_http_{resp.status_code}: {resp.text[:300]}")
         try:

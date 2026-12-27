@@ -1,7 +1,32 @@
 @import "tailwindcss";
 
-:root {
-  /* Tactile Blast Chamber — Anodized Graphite */
+:root,
+:root[data-theme="ceramic"] {
+  --bg-chassis: #F3F2EE;
+  --bg-panel: #FAF9F6;
+  --bg-panel-hover: #EFECE6;
+  --border-seam: #D8D6CE;
+  --ink-primary: #111215;
+  --ink-secondary: #3F424A;
+  --ink-muted: #6E717A;
+
+  --bg-chamber: #0A0B0E;
+  --bg-chamber-elevated: #12141A;
+  --border-chamber: #1E212B;
+  --chamber-ink: #E6E8EE;
+  --chamber-muted: #7C8292;
+
+  --signal-orange: #FF4D00;
+  --signal-orange-dim: rgba(255, 77, 0, 0.14);
+  --signal-emerald: #059669;
+  --signal-emerald-dim: rgba(5, 150, 105, 0.14);
+  --signal-amber: #D97706;
+  --signal-amber-dim: rgba(217, 119, 6, 0.14);
+
+  --ease-mech: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+:root[data-theme="graphite"] {
   --bg-chassis: #111317;
   --bg-panel: #16191F;
   --bg-panel-hover: #1D2129;
@@ -22,8 +47,6 @@
   --signal-emerald-dim: rgba(16, 185, 129, 0.16);
   --signal-amber: #F59E0B;
   --signal-amber-dim: rgba(245, 158, 11, 0.16);
-
-  --ease-mech: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 * {
@@ -49,6 +72,24 @@ body {
   margin: 0;
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
+}
+
+.surface-panel {
+  background: var(--bg-panel);
+  color: var(--ink-primary);
+}
+
+.surface-chassis {
+  background: var(--bg-chassis);
+  color: var(--ink-primary);
+}
+
+.hairline {
+  border-color: var(--border-seam);
+}
+
+.hairline-chamber {
+  border-color: var(--border-chamber);
 }
 
 .font-mono-tech {

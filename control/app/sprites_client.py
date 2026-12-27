@@ -200,13 +200,15 @@ class SpritesAPIClient(ChamberClient):
             "--timeout-ms", str(max(1000, self.cfg.detonation_timeout_ms - 2000)),
         ]
         report: ChamberReport | None = None
+        seen: set[str] = set()
 
         async def consume(text: str) -> None:
             nonlocal report
             for line in text.splitlines():
                 line = line.strip()
-                if not line.startswith("{"):
+                if not line.startswith("{") or line in seen:
                     continue
+                seen.add(line)
                 try:
                     obj = json.loads(line)
                 except json.JSONDecodeError:

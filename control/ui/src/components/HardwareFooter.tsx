@@ -9,6 +9,7 @@ interface Props {
 export function HardwareFooter({ status, shortcutsOpen, onToggleShortcuts }: Props) {
   return (
     <footer
+      data-tour="footer"
       className="h-7 shrink-0 border-t hairline surface-chassis px-4 flex items-center gap-5 font-mono-tech text-[10px] uppercase tracking-[0.08em] overflow-hidden"
       style={{ color: "var(--ink-muted)" }}
     >

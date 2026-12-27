@@ -16,7 +16,8 @@ A zero-trust detonation airlock for PDFs, ZIP archives, and Python/Shell scripts
 
 ## Single-Screen Blast Chamber UI
 
-- Ceramic / Graphite industrial instrument themes, sharp 1px seams, tabular-nums telemetry.
+- Ceramic / Graphite industrial instrument themes (toggle in top bar), sharp 1px seams, tabular-nums telemetry.
+- Built-in **SYSTEM TOUR** (`TOUR` button or `T`): a 7-step spotlight walkthrough that explains each panel, the two-Sprite isolation boundary, the deterministic verdict engine, Box/OpenRouter connector roles, and the `T-0 === T+2` rewind proof. Auto-opens once on first visit and can be replayed anytime.
 - 5-stage pipeline rail (`INTAKE → SNAPSHOT → DETONATE → AUDIT → REWIND`) with real millisecond timings.
 - Live SSE terminal stream, 3-position Time-Travel Scrubber (`T-0 BASELINE | T+1 DIRTY | T+2 POST-ROLLBACK`), Verdict + Zero-Trust Connector Proof + Forensic Dossier / Disk Diff.
 - 3 safe adversarial demo fixtures: `trojan_invoice.pdf`, `poisoned_repo.zip`, `clean_q4_receipt.pdf` (RFC 2606 `.invalid` domains only).

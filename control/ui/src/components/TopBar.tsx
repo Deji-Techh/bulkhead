@@ -10,6 +10,9 @@ interface TopBarProps {
   onFixture: (key: string) => void;
   onSyncBox: () => void;
   onUploadClick: () => void;
+  onOpenTour: () => void;
+  theme: "ceramic" | "graphite";
+  onToggleTheme: () => void;
 }
 
 const STATUS_STYLE: Record<string, CSSProperties> = {
@@ -41,6 +44,9 @@ export function TopBar({
   onFixture,
   onSyncBox,
   onUploadClick,
+  onOpenTour,
+  theme,
+  onToggleTheme,
 }: TopBarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -64,7 +70,10 @@ export function TopBar({
   const style = statusStyle(status);
 
   return (
-    <header className="h-12 shrink-0 border-b hairline surface-chassis flex items-center justify-between px-4 gap-4">
+    <header
+      data-tour="topbar"
+      className="h-12 shrink-0 border-b hairline surface-chassis flex items-center justify-between px-4 gap-4"
+    >
       <div className="flex items-center gap-3 min-w-0">
         <BlastApertureLogo state={logoState} size={24} />
         <span className="text-[15px] font-bold tracking-[0.16em]">BULKHEAD</span>
@@ -82,6 +91,24 @@ export function TopBar({
       </div>
 
       <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          aria-label="Toggle chassis theme"
+          className="micro-label px-2.5 py-1.5 border hairline rounded-[2px] surface-panel hover:bg-[var(--bg-panel-hover)] cursor-pointer transition-colors duration-150"
+        >
+          {theme === "ceramic" ? "CERAMIC" : "GRAPHITE"}
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenTour}
+          className="micro-label px-2.5 py-1.5 border hairline rounded-[2px] surface-panel hover:bg-[var(--bg-panel-hover)] cursor-pointer transition-colors duration-150"
+          style={{ color: "var(--signal-orange)" }}
+        >
+          TOUR
+        </button>
+
         <button
           type="button"
           onClick={onUploadClick}

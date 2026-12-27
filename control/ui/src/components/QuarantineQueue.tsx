@@ -34,7 +34,7 @@ export function QuarantineQueue({ runs, selectedId, onSelect, onUpload, busy }: 
   const [dragging, setDragging] = useState(false);
 
   return (
-    <aside className="w-[280px] shrink-0 border-r hairline surface-panel flex flex-col min-h-0">
+    <aside data-tour="queue" className="w-[280px] shrink-0 border-r hairline surface-panel flex flex-col min-h-0">
       <div className="h-10 shrink-0 border-b hairline px-3 flex items-center justify-between">
         <span className="section-label">QUARANTINE QUEUE</span>
         <span className="font-mono-tech text-[10px] px-1.5 py-0.5 border hairline rounded-[2px]">

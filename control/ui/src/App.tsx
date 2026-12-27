@@ -17,6 +17,7 @@ import type { SnapshotMode } from "./components/TimeTravelScrubber";
 import type { LogoState } from "./components/BlastApertureLogo";
 import { VerdictPanel } from "./components/VerdictPanel";
 import { HardwareFooter } from "./components/HardwareFooter";
+import { SystemTour } from "./components/SystemTour";
 
 const SCRUB_ORDER: SnapshotMode[] = ["T-0", "T+1", "T+2"];
 
@@ -32,7 +33,49 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
+  const [theme, setTheme] = useState<"ceramic" | "graphite">("ceramic");
   const closeStreamRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    let saved: string | null = null;
+    try {
+      saved = window.localStorage.getItem("bulkhead:theme");
+    } catch {
+      saved = null;
+    }
+    if (saved === "ceramic" || saved === "graphite") setTheme(saved);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      window.localStorage.setItem("bulkhead:theme", theme);
+    } catch {
+      // private browsing
+    }
+  }, [theme]);
+
+  const closeTour = useCallback(() => {
+    setTourOpen(false);
+    try {
+      window.localStorage.setItem("bulkhead:tour-seen", "1");
+    } catch {
+      // private browsing
+    }
+  }, []);
+
+  useEffect(() => {
+    let seen = false;
+    try {
+      seen = window.localStorage.getItem("bulkhead:tour-seen") === "1";
+    } catch {
+      seen = true;
+    }
+    if (seen) return;
+    const timer = window.setTimeout(() => setTourOpen(true), 450);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const refresh = useCallback(async () => {
     try {
@@ -172,6 +215,14 @@ export default function App() {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
       if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+      if (tourOpen) {
+        if (e.key === "Escape") closeTour();
+        return;
+      }
+      if (e.key.toLowerCase() === "t") {
+        setTourOpen(true);
+        return;
+      }
       if (e.key >= "1" && e.key <= "3") {
         const fixture = fixtures[Number(e.key) - 1];
         if (fixture && !busy) handleFixture(fixture.key);
@@ -206,7 +257,7 @@ export default function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [fixtures, busy, handleFixture, handleSyncBox, runs, selectedRun, handleSelect]);
+  }, [fixtures, busy, handleFixture, handleSyncBox, runs, selectedRun, handleSelect, tourOpen, closeTour]);
 
   const runStatus: RunStatus | "IDLE" = selectedRun?.status ?? "IDLE";
   const pill =
@@ -243,6 +294,9 @@ export default function App() {
         onFixture={handleFixture}
         onSyncBox={() => void handleSyncBox()}
         onUploadClick={() => document.querySelector<HTMLInputElement>('input[type="file"]')?.click()}
+        onOpenTour={() => setTourOpen(true)}
+        theme={theme}
+        onToggleTheme={() => setTheme((t) => (t === "ceramic" ? "graphite" : "ceramic"))}
       />
 
       {coldWake && (
@@ -299,6 +353,7 @@ export default function App() {
             ["↑ ↓", "Select run in queue"],
             ["[ ]", "Scrub T-0 / T+1 / T+2"],
             ["S", "Sync Box inbox"],
+            ["T", "Replay system tour"],
             ["?", "Toggle this legend"],
             ["ESC", "Close overlays"],
           ].map(([keys, label]) => (
@@ -311,6 +366,8 @@ export default function App() {
           ))}
         </div>
       )}
+
+      <SystemTour open={tourOpen} onClose={closeTour} />
 
       {toast && (
         <div

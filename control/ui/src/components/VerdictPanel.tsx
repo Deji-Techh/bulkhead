@@ -78,7 +78,7 @@ export function VerdictPanel({ run, diff, breakdown, checkpointId, mode }: Props
   const persisted = !!diff && diff.baseline_hash === diff.post_rollback_hash;
 
   return (
-    <aside className="w-[360px] shrink-0 surface-panel flex flex-col min-h-0">
+    <aside data-tour="verdict" className="w-[360px] shrink-0 surface-panel flex flex-col min-h-0">
       <div className="shrink-0 border-b hairline px-4 py-3">
         <div className="flex items-center justify-between">
           <span className="section-label">DETERMINISTIC VERDICT</span>
