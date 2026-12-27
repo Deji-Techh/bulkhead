@@ -7,8 +7,8 @@
   --bg-panel-hover: #EFECE6;
   --border-seam: #D8D6CE;
   --ink-primary: #111215;
-  --ink-secondary: #3F424A;
-  --ink-muted: #6E717A;
+  --ink-secondary: #373A42;
+  --ink-muted: #555862;
 
   --bg-chamber: #0A0B0E;
   --bg-chamber-elevated: #12141A;
@@ -32,8 +32,8 @@
   --bg-panel-hover: #1D2129;
   --border-seam: #262A33;
   --ink-primary: #F0F2F6;
-  --ink-secondary: #B4BAC6;
-  --ink-muted: #727887;
+  --ink-secondary: #C2C8D4;
+  --ink-muted: #8C93A3;
 
   --bg-chamber: #07080A;
   --bg-chamber-elevated: #0E1015;
@@ -68,7 +68,7 @@ a:focus-visible,
 body {
   background: var(--bg-chassis);
   color: var(--ink-primary);
-  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   margin: 0;
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
@@ -99,20 +99,20 @@ body {
 
 .micro-label {
   font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 10px;
-  line-height: 1;
+  font-size: 11px;
+  line-height: 1.2;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.09em;
   color: var(--ink-muted);
 }
 
 .section-label {
   font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.2;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.09em;
   color: var(--ink-primary);
 }
 

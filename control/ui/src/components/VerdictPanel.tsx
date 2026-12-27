@@ -38,7 +38,7 @@ function inline(text: string) {
 function MarkdownView({ markdown }: { markdown: string }) {
   const lines = markdown.split("\n");
   return (
-    <div className="dossier-body space-y-2 text-[11px] leading-[1.7]" style={{ color: "var(--ink-secondary)" }}>
+    <div className="dossier-body space-y-2 text-[12px] leading-[1.65]" style={{ color: "var(--ink-secondary)" }}>
       {lines.map((line, idx) => {
         const trimmed = line.trim();
         if (!trimmed) return <div key={idx} className="h-1" />;
@@ -78,7 +78,7 @@ export function VerdictPanel({ run, diff, breakdown, checkpointId, mode }: Props
   const persisted = !!diff && diff.baseline_hash === diff.post_rollback_hash;
 
   return (
-    <aside data-tour="verdict" className="w-[360px] shrink-0 surface-panel flex flex-col min-h-0">
+    <aside data-tour="verdict" className="w-full md:w-[360px] shrink-0 surface-panel flex flex-col min-h-0">
       <div className="shrink-0 border-b hairline px-4 py-3">
         <div className="flex items-center justify-between">
           <span className="section-label">DETERMINISTIC VERDICT</span>

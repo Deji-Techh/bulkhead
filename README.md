@@ -4,25 +4,34 @@
 
 **Detonate untrusted files. Rewind the machine.**
 
-A zero-trust detonation airlock for PDFs, ZIP archives, and Python/Shell scripts built natively on **Fly.io Sprites 2** and **Sprites Connectors**. Built for Fly.io Hack-mas 2026 (Grand Prize + Box Partner Prize).
+An autonomous zero-trust detonation agent for PDFs, ZIP archives, and Python/Shell scripts, built on **Fly.io Sprites 2** and **Sprites Connectors** for Fly.io Hack-mas 2026 (Grand Prize + Box Partner Prize).
 
-## Architecture — Five Non-Negotiable Pillars
+- **Live app:** https://bulkhead-control-camyq.sprites.app
+- **Source:** https://github.com/Deji-Techh/bulkhead
+- **Box folders:** `/Bulkhead-Inbox` (untrusted intake) → `/Bulkhead-Verified` (Forensic Dossiers)
 
-1. **Two-Sprite Hardware Isolation:** `bulkhead-control` (public `:8080`) orchestrates `bulkhead-chamber` (private, deny-all egress) inside Firecracker microVM isolation.
-2. **Credential-Free Connectors:** Zero API keys on the chamber. Box and Managed OpenRouter calls route through Fly's internal Connector Gateway (`http://sprite.internal/v1/gateway/...`).
-3. **Least-Privilege Sprite-Pinned Token:** Control holds a token minted by `POST /v1/tokens` with `{"sprite": "bulkhead-chamber"}` — bound to that single Sprite (needed for `POST /restore`, which Sprites 2 restricts to org-level tokens), with no org-wide access and no access to `bulkhead-control`.
-4. **Let Code Decide, Let the Model Explain:** Verdict (`CLEAN` / `SUSPICIOUS` / `HOSTILE`) and `risk_score` (0–100) are 100% deterministic Python rules. The LLM only formats the Forensic Dossier and can never downgrade a verdict.
-5. **Fast Rewind + Egress Proof:** After each detonation, control exports Fly's Egress Audit API, computes the dirty filesystem diff, and calls `POST /restore` to return to golden checkpoint `v1` — proving `T-0 hash === T+2 hash` (`0 bytes persisted`).
+## What it does
 
-## Single-Screen Blast Chamber UI
+1. `bulkhead-control` (public `:8080`) pulls files from Box `/Bulkhead-Inbox` via the credential-free **Box Connector**, or accepts an upload / one of 3 safe adversarial demo fixtures.
+2. It transfers the artifact to `bulkhead-chamber` — a private Firecracker microVM with **zero secrets**, a **deny-all outbound egress policy**, and golden checkpoint `v1`.
+3. Static PDF/ZIP forensics, prompt-injection canaries, and isolated behavioral execution emit live JSONL telemetry over SSE.
+4. Deterministic Python rules compute `CLEAN` / `SUSPICIOUS` / `HOSTILE` and `risk_score` (0–100). Managed **OpenRouter** can only draft the dossier summary — it can never override the verdict.
+5. Control exports Fly's real **Egress Audit**, computes the dirty filesystem diff, and calls `POST /restore v1` (~1.5–2s), proving `T-0 hash === T+2 hash` (`0 BYTES PERSISTED`). The Markdown Forensic Dossier is uploaded to Box `/Bulkhead-Verified` with an `OPEN IN BOX` link.
 
-- Ceramic / Graphite industrial instrument themes (toggle in top bar), sharp 1px seams, tabular-nums telemetry.
-- Built-in **SYSTEM TOUR** (`TOUR` button or `T`): a 7-step spotlight walkthrough that explains each panel, the two-Sprite isolation boundary, the deterministic verdict engine, Box/OpenRouter connector roles, and the `T-0 === T+2` rewind proof. Auto-opens once on first visit and can be replayed anytime.
-- 5-stage pipeline rail (`INTAKE → SNAPSHOT → DETONATE → AUDIT → REWIND`) with real millisecond timings.
-- Live SSE terminal stream, 3-position Time-Travel Scrubber (`T-0 BASELINE | T+1 DIRTY | T+2 POST-ROLLBACK`), Verdict + Zero-Trust Connector Proof + Forensic Dossier / Disk Diff.
-- 3 safe adversarial demo fixtures: `trojan_invoice.pdf`, `poisoned_repo.zip`, `clean_q4_receipt.pdf` (RFC 2606 `.invalid` domains only).
+Only `bulkhead-control` holds a token, and it is pinned solely to `bulkhead-chamber`; no Box or LLM keys exist on disk or in env vars.
 
-## Local Quickstart (No Fly.io account needed)
+## Try it
+
+Open https://bulkhead-control-camyq.sprites.app and click **TOUR** (or `T`) for a 7-step walkthrough of every panel. Then click **RUN DEMO PAYLOAD** (`Trojan Invoice PDF`, `Poisoned Repo ZIP`, `Clean Receipt PDF`), drag in your own file, or click **SYNC BOX**. Scrub `T-0 / T+1 / T+2` to see the rollback proof. Ceramic / Graphite themes toggle in the top bar.
+
+## Verified
+
+- `pytest -q control/tests/` → 3/3 pass
+- Live `poisoned_repo.zip` → `HOSTILE 100/100`, `T-0 === T+2`, real `policy_denied` Egress Audit for `c2.evil-demo.invalid`, dossier uploaded to Box
+- Live `clean_q4_receipt.pdf` → `CLEAN 0/100`, `0 BYTES PERSISTED`
+- UI checked at 1280×720 (zero scroll, both themes, 7-step tour) and 390×844 (mobile tabs)
+
+## Run locally
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r chamber/requirements.txt
@@ -30,37 +39,20 @@ python3 -m venv .venv && .venv/bin/pip install -r chamber/requirements.txt
 .venv/bin/python fixtures/build_fixtures.py
 npm --prefix control/ui install && npm --prefix control/ui run build
 .venv/bin/uvicorn control.app.main:app --host 127.0.0.1 --port 8080
-# Open http://127.0.0.1:8080  (BULKHEAD_MODE=local by default)
-.venv/bin/pytest -q control/tests/
 ```
 
-## 3-Step Fly.io Sprites 2 Deployment
+`BULKHEAD_MODE=local` (default) simulates the chamber with no Fly account needed.
 
-Ground truth OpenAPI spec (v2, `2026-12-01`) is saved in `docs/sprites-2-openapi.json`.
+## Deploy to Sprites 2
+
+Ground-truth API spec: `docs/sprites-2-openapi.json` (version `2026-12-01`).
 
 ```bash
-# 0. Verify live spec
-curl -sS "https://api.sprites.dev/openapi.json?version=2026-12-01" -o docs/sprites-2-openapi.json
-
-# 1. Provision both Sprites, deny-all egress, golden checkpoint v1, scoped child token, Managed OpenRouter
-export FLY_API_TOKEN=fm2_...
-bash infra/setup_sprites.sh
-
-# 2. Connect Box via Fly dashboard OAuth (Box does not support provisioned keys),
-#    then deploy control
-bash infra/deploy_control.sh
+export FLY_API_TOKEN=fm2_...          # Sprites 2 root token
+bash infra/setup_sprites.sh           # both Sprites, deny-all policy, checkpoint v1, scoped token, OpenRouter
+# Connect Box in Fly dashboard: https://fly.io/dashboard/deji-tech/sprites/connectors/new?type=box&sprite=bulkhead-control
+export BOX_INBOX_FOLDER_ID=... BOX_VERIFIED_FOLDER_ID=...
+bash infra/deploy_control.sh          # builds UI, pushes control plane, registers :8080 service
 ```
 
-**Box + OpenRouter:** Box requires OAuth in the Fly dashboard (`Sprites → Connectors → Box`); create `/Bulkhead-Inbox` and `/Bulkhead-Verified` folders and set `BOX_INBOX_FOLDER_ID` / `BOX_VERIFIED_FOLDER_ID`. Managed OpenRouter is provisioned via `POST /v1/oauth/connections/provision {"provider":"openrouter"}` and defaults to `LLM_MODEL=openrouter/free` (free-tier routing, no credits required). Adding prepaid credits in the connector dashboard unlocks paid models by changing `LLM_MODEL`; if the LLM is unavailable, the deterministic Markdown dossier fallback still works and verdicts are unaffected.
-
-**Verified platform notes:** `POST /restore` requires an org-level token caveated with `sprite: bulkhead-chamber` (a `ttl`-narrowed child token gets `403`); egress audit records land with up to ~1 minute of lag, so the control plane polls briefly after rewind to attach real `policy_denied` proof.
-
-## Verified Platform Rules
-
-- Every `https://api.sprites.dev/v1/...` call sends `Sprites-Api-Version: 2026-12-01`.
-- `exec`, `restore`, and `policy/network/audit` stream NDJSON — parsed line-by-line.
-- Binary artifact transfer uses `PUT /fs/write` with `Content-Type: application/octet-stream` (base64-chunked over `/exec` above the 16 MiB cap; uploads capped at 25 MB).
-- Deny-all network policy is applied **before** golden checkpoint `v1` (first policy rule cold-restarts the Sprite).
-- Single-flight `asyncio.Lock` + 5s per-IP cooldown respect the 30/min restore rate limit.
-
-See [plan.md](plan.md) for the full engineering handover and verification gates.
+See [plan.md](plan.md) for the original engineering handover and verification gates.

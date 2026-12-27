@@ -72,30 +72,31 @@ export function TopBar({
   return (
     <header
       data-tour="topbar"
-      className="h-12 shrink-0 border-b hairline surface-chassis flex items-center justify-between px-4 gap-4"
+      className="h-12 shrink-0 border-b hairline surface-chassis flex items-center justify-between px-2.5 md:px-4 gap-2 md:gap-4"
     >
-      <div className="flex items-center gap-3 min-w-0">
+      <div className="flex items-center gap-2 md:gap-3 min-w-0">
         <BlastApertureLogo state={logoState} size={24} />
-        <span className="text-[15px] font-bold tracking-[0.16em]">BULKHEAD</span>
-        <span className="micro-label border-l hairline pl-3">UNIT BH-01</span>
+        <span className="text-[14px] md:text-[15px] font-bold tracking-[0.12em] md:tracking-[0.16em]">BULKHEAD</span>
+        <span className="micro-label border-l hairline pl-3 hidden md:inline">UNIT BH-01</span>
       </div>
 
       <div
-        className="font-mono-tech text-[10px] uppercase tracking-[0.14em] px-2.5 py-1.5 rounded-[2px] border hairline whitespace-nowrap flex items-center gap-2"
+        className="font-mono-tech text-[10px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-[0.1em] px-2 md:px-2.5 py-1.5 rounded-[2px] border hairline whitespace-nowrap flex items-center gap-2 min-w-0 max-w-[104px] md:max-w-none overflow-hidden"
         style={style}
         role="status"
         aria-live="polite"
       >
         <span className="led" style={{ background: style.color }} />
-        {status}
+        <span className="hidden md:inline">{status}</span>
+        <span className="md:hidden">{status.split(" · ")[0]}</span>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5 md:gap-2 shrink-0">
         <button
           type="button"
           onClick={onToggleTheme}
           aria-label="Toggle chassis theme"
-          className="micro-label px-2.5 py-1.5 border hairline rounded-[2px] surface-panel hover:bg-[var(--bg-panel-hover)] cursor-pointer transition-colors duration-150"
+          className="micro-label px-2.5 py-1.5 border hairline rounded-[2px] surface-panel hover:bg-[var(--bg-panel-hover)] cursor-pointer transition-colors duration-150 hidden md:inline-block"
         >
           {theme === "ceramic" ? "CERAMIC" : "GRAPHITE"}
         </button>
@@ -103,7 +104,7 @@ export function TopBar({
         <button
           type="button"
           onClick={onOpenTour}
-          className="micro-label px-2.5 py-1.5 border hairline rounded-[2px] surface-panel hover:bg-[var(--bg-panel-hover)] cursor-pointer transition-colors duration-150"
+          className="micro-label px-2 md:px-2.5 py-1.5 border hairline rounded-[2px] surface-panel hover:bg-[var(--bg-panel-hover)] cursor-pointer transition-colors duration-150"
           style={{ color: "var(--signal-orange)" }}
         >
           TOUR
@@ -113,7 +114,7 @@ export function TopBar({
           type="button"
           onClick={onUploadClick}
           disabled={busy}
-          className="micro-label px-3 py-1.5 border hairline rounded-[2px] surface-panel hover:bg-[var(--bg-panel-hover)] disabled:opacity-40 cursor-pointer transition-colors duration-150"
+          className="micro-label px-3 py-1.5 border hairline rounded-[2px] surface-panel hover:bg-[var(--bg-panel-hover)] disabled:opacity-40 cursor-pointer transition-colors duration-150 hidden md:inline-block"
         >
           UPLOAD
         </button>
@@ -122,7 +123,7 @@ export function TopBar({
           type="button"
           onClick={onSyncBox}
           disabled={busy}
-          className="micro-label px-3 py-1.5 border hairline rounded-[2px] surface-panel hover:bg-[var(--bg-panel-hover)] disabled:opacity-40 cursor-pointer transition-colors duration-150"
+          className="micro-label px-3 py-1.5 border hairline rounded-[2px] surface-panel hover:bg-[var(--bg-panel-hover)] disabled:opacity-40 cursor-pointer transition-colors duration-150 hidden md:inline-block"
         >
           SYNC BOX
         </button>
@@ -132,10 +133,11 @@ export function TopBar({
             type="button"
             onClick={() => fixtures[0] && onFixture(fixtures[0].key)}
             disabled={busy || fixtures.length === 0}
-            className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.12em] px-3 py-1.5 border-none cursor-pointer disabled:opacity-50"
+            className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.1em] px-3 py-1.5 border-none cursor-pointer disabled:opacity-50"
             style={{ background: "var(--signal-orange)", color: "#FFFFFF" }}
           >
-            RUN DEMO PAYLOAD
+            <span className="hidden md:inline">RUN DEMO PAYLOAD</span>
+            <span className="md:hidden">DEMO</span>
           </button>
           <button
             type="button"

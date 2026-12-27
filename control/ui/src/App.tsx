@@ -35,6 +35,7 @@ export default function App() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
   const [theme, setTheme] = useState<"ceramic" | "graphite">("ceramic");
+  const [mobileTab, setMobileTab] = useState<"queue" | "chamber" | "verdict">("chamber");
   const closeStreamRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -310,35 +311,73 @@ export default function App() {
 
       <PipelineRail status={runStatus} events={events} />
 
-      <main className="flex min-h-0 flex-1" style={{ height: "calc(100dvh - 112px)" }}>
-        <QuarantineQueue
-          runs={runs}
-          selectedId={selectedRun?.id ?? null}
-          onSelect={handleSelect}
-          onUpload={handleUpload}
-          busy={busy}
-        />
-        <DetonationChamber
-          events={events}
-          diff={diff}
-          snapshotMode={snapshotMode}
-          onSnapshotMode={setSnapshotMode}
-          checkpointId={status?.checkpoint_id ?? "v1"}
-          modeLabel={status?.mode ?? "LOCAL"}
-        />
-        <VerdictPanel
-          run={selectedRun}
-          diff={diff}
-          breakdown={breakdown}
-          checkpointId={status?.checkpoint_id ?? "v1"}
-          mode={status?.mode ?? "LOCAL"}
-        />
+      <div className="h-10 shrink-0 border-b hairline surface-chassis flex items-stretch md:hidden">
+        {(["queue", "chamber", "verdict"] as const).map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            onClick={() => setMobileTab(tab)}
+            className="flex-1 relative bg-transparent border-none cursor-pointer micro-label"
+            style={{ color: mobileTab === tab ? "var(--signal-orange)" : "var(--ink-muted)" }}
+          >
+            {tab === "queue" ? `QUEUE · ${runs.length}` : tab === "chamber" ? "CHAMBER" : "VERDICT"}
+            {mobileTab === tab && (
+              <span
+                className="absolute bottom-0 left-0 right-0 h-[2px]"
+                style={{ background: "var(--signal-orange)" }}
+              />
+            )}
+          </button>
+        ))}
+      </div>
+
+      <main className="flex min-h-0 flex-1 h-[calc(100dvh-152px)] md:h-[calc(100dvh-112px)]">
+        <div
+          className={`${mobileTab === "queue" ? "flex" : "hidden"} md:flex min-w-0 flex-1 md:flex-none`}
+        >
+          <QuarantineQueue
+            runs={runs}
+            selectedId={selectedRun?.id ?? null}
+            onSelect={(id) => {
+              handleSelect(id);
+              setMobileTab("verdict");
+            }}
+            onUpload={handleUpload}
+            onSyncBox={() => void handleSyncBox()}
+            busy={busy}
+          />
+        </div>
+        <div
+          className={`${mobileTab === "chamber" ? "flex" : "hidden"} md:flex min-w-0 flex-1`}
+        >
+          <DetonationChamber
+            events={events}
+            diff={diff}
+            snapshotMode={snapshotMode}
+            onSnapshotMode={setSnapshotMode}
+            checkpointId={status?.checkpoint_id ?? "v1"}
+            modeLabel={status?.mode ?? "LOCAL"}
+          />
+        </div>
+        <div
+          className={`${mobileTab === "verdict" ? "flex" : "hidden"} md:flex min-w-0 flex-1 md:flex-none`}
+        >
+          <VerdictPanel
+            run={selectedRun}
+            diff={diff}
+            breakdown={breakdown}
+            checkpointId={status?.checkpoint_id ?? "v1"}
+            mode={status?.mode ?? "LOCAL"}
+          />
+        </div>
       </main>
 
       <HardwareFooter
         status={status}
         shortcutsOpen={shortcutsOpen}
         onToggleShortcuts={() => setShortcutsOpen((v) => !v)}
+        theme={theme}
+        onToggleTheme={() => setTheme((t) => (t === "ceramic" ? "graphite" : "ceramic"))}
       />
 
       {shortcutsOpen && (

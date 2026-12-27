@@ -66,7 +66,7 @@ export function PipelineRail({ status, events }: { status: RunStatus | "IDLE"; e
         return (
           <div
             key={stage.phase}
-            className="flex-1 relative flex items-center gap-2 px-3"
+            className="flex-1 min-w-0 relative flex flex-col md:flex-row items-start md:items-center justify-center gap-0.5 md:gap-2 px-1.5 md:px-3"
             style={idx > 0 ? { boxShadow: "inset 1px 0 0 var(--border-seam)" } : undefined}
           >
             <span className="micro-label" style={{ color: labelColor }}>

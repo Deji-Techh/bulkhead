@@ -26,20 +26,42 @@ interface Props {
   selectedId: string | null;
   onSelect: (id: string) => void;
   onUpload: (file: File) => void;
+  onSyncBox: () => void;
   busy: boolean;
 }
 
-export function QuarantineQueue({ runs, selectedId, onSelect, onUpload, busy }: Props) {
+export function QuarantineQueue({ runs, selectedId, onSelect, onUpload, onSyncBox, busy }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
 
   return (
-    <aside data-tour="queue" className="w-[280px] shrink-0 border-r hairline surface-panel flex flex-col min-h-0">
-      <div className="h-10 shrink-0 border-b hairline px-3 flex items-center justify-between">
-        <span className="section-label">QUARANTINE QUEUE</span>
-        <span className="font-mono-tech text-[10px] px-1.5 py-0.5 border hairline rounded-[2px]">
-          /Bulkhead-Inbox
-        </span>
+    <aside
+      data-tour="queue"
+      className="w-full md:w-[280px] shrink-0 border-r hairline surface-panel flex flex-col min-h-0"
+    >
+      <div className="h-10 shrink-0 border-b hairline px-3 flex items-center justify-between gap-2">
+        <span className="section-label truncate">QUARANTINE QUEUE</span>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={onSyncBox}
+            disabled={busy}
+            className="micro-label px-2 py-1 border hairline rounded-[2px] bg-transparent cursor-pointer disabled:opacity-40 md:hidden"
+          >
+            SYNC
+          </button>
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            disabled={busy}
+            className="micro-label px-2 py-1 border hairline rounded-[2px] bg-transparent cursor-pointer disabled:opacity-40 md:hidden"
+          >
+            UPLOAD
+          </button>
+          <span className="font-mono-tech text-[10px] px-1.5 py-0.5 border hairline rounded-[2px] hidden md:inline">
+            /Bulkhead-Inbox
+          </span>
+        </div>
       </div>
 
       <div className="flex-1 overflow-y-auto queue-scroll min-h-0">

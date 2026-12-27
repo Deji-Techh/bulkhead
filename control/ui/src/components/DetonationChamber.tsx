@@ -70,15 +70,17 @@ export function DetonationChamber({
       style={{ background: "var(--bg-chamber)", color: "var(--chamber-ink)" }}
     >
       <div
-        className="h-10 shrink-0 border-b hairline-chamber px-3 flex items-center gap-4 overflow-hidden font-mono-tech text-[10px] uppercase tracking-[0.1em]"
+        className="h-10 shrink-0 border-b hairline-chamber px-2.5 md:px-3 flex items-center gap-2 md:gap-4 overflow-hidden whitespace-nowrap font-mono-tech text-[10px] uppercase tracking-[0.06em] md:tracking-[0.1em]"
         style={{ background: "var(--bg-chamber-elevated)" }}
       >
-        <span style={{ color: "var(--chamber-ink)" }}>SPRITE-02 // bulkhead-chamber</span>
-        <span style={{ color: "var(--signal-orange)" }}>EGRESS: DENY-ALL</span>
+        <span className="hidden md:inline" style={{ color: "var(--chamber-ink)" }}>SPRITE-02 // bulkhead-chamber</span>
+        <span className="md:hidden" style={{ color: "var(--chamber-ink)" }}>CHAMBER</span>
+        <span className="hidden md:inline" style={{ color: "var(--signal-orange)" }}>EGRESS: DENY-ALL</span>
+        <span className="md:hidden" style={{ color: "var(--signal-orange)" }}>DENY-ALL</span>
         <span style={{ color: "var(--signal-emerald)" }}>SECRETS: 0</span>
-        <span style={{ color: "var(--chamber-muted)" }}>CKPT: {checkpointId}</span>
+        <span className="hidden sm:inline" style={{ color: "var(--chamber-muted)" }}>CKPT: {checkpointId}</span>
 
-        <div className="ml-auto flex items-center gap-1 shrink-0">
+        <div className="ml-auto hidden md:flex items-center gap-1 shrink-0">
           {(["ALL", "HOSTILE", "EGRESS"] as LogFilter[]).map((f) => (
             <button
               key={f}
@@ -112,7 +114,7 @@ export function DetonationChamber({
       <div
         ref={scrollRef}
         onScroll={handleScroll}
-        className="flex-1 overflow-y-auto terminal-scroll min-h-0 m-[6px] p-3 font-mono-tech text-[11px] leading-[1.7] chamber-well"
+        className="flex-1 overflow-y-auto terminal-scroll min-h-0 m-[6px] p-2.5 md:p-3 font-mono-tech text-[11px] md:text-[12px] leading-[1.65] chamber-well"
       >
         {visible.length === 0 ? (
           <div style={{ color: "var(--chamber-muted)" }}>

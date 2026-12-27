@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 interface TourStep {
   anchor: string;
@@ -132,51 +133,66 @@ export function SystemTour({ open, onClose }: { open: boolean; onClose: () => vo
   };
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  const cardHeight = 272;
+  const cardWidth = Math.min(CARD_WIDTH, vw - MARGIN * 2);
+  const cardHeight = vw < 768 ? 344 : 272;
   const gap = 10;
-  const maxLeft = Math.max(MARGIN, vw - CARD_WIDTH - MARGIN);
+  const maxLeft = Math.max(MARGIN, vw - cardWidth - MARGIN);
   const maxTop = Math.max(MARGIN, vh - cardHeight - MARGIN);
   const clamp = (n: number, max: number) => Math.max(MARGIN, Math.min(n, max));
 
   let left = clamp(spot.left, maxLeft);
   let top = clamp(spot.top, maxTop);
-  if (spot.left + spot.width + gap + CARD_WIDTH <= vw - MARGIN) {
+  if (spot.left + spot.width + gap + cardWidth <= vw - MARGIN) {
     left = spot.left + spot.width + gap;
     top = clamp(spot.top, maxTop);
-  } else if (spot.left - gap - CARD_WIDTH >= MARGIN) {
-    left = spot.left - gap - CARD_WIDTH;
+  } else if (spot.left - gap - cardWidth >= MARGIN) {
+    left = spot.left - gap - cardWidth;
     top = clamp(spot.top, maxTop);
   } else if (spot.top + spot.height + gap + cardHeight <= vh - MARGIN) {
-    top = spot.top + spot.height + gap;
+    top = clamp(spot.top + spot.height + gap, maxTop);
     left = clamp(spot.left, maxLeft);
   } else if (spot.top - gap - cardHeight >= MARGIN) {
-    top = spot.top - gap - cardHeight;
+    top = clamp(spot.top - gap - cardHeight, maxTop);
     left = clamp(spot.left, maxLeft);
   }
   const isLast = index === STEPS.length - 1;
 
-  return (
+  const dim = "rgba(7, 8, 10, 0.76)";
+  const sLeft = Math.max(0, spot.left - PAD);
+  const sTop = Math.max(0, spot.top - PAD);
+  const sRight = Math.min(vw, spot.left + spot.width + PAD);
+  const sBottom = Math.min(vh, spot.top + spot.height + PAD);
+  const panels = [
+    { left: 0, top: 0, width: vw, height: sTop },
+    { left: 0, top: sBottom, width: vw, height: Math.max(0, vh - sBottom) },
+    { left: 0, top: sTop, width: sLeft, height: Math.max(0, sBottom - sTop) },
+    { left: sRight, top: sTop, width: Math.max(0, vw - sRight), height: Math.max(0, sBottom - sTop) },
+  ];
+
+  return createPortal(
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Bulkhead system tour">
+      {panels.map((p, i) => (
+        <div
+          key={i}
+          className="fixed"
+          onClick={onClose}
+          style={{ ...p, background: dim }}
+          aria-hidden="true"
+        />
+      ))}
       <div
         className="fixed pointer-events-none"
         style={{
-          left: Math.max(0, spot.left - PAD),
-          top: Math.max(0, spot.top - PAD),
-          width: Math.min(vw, spot.width + PAD * 2),
-          height: Math.min(vh, spot.height + PAD * 2),
-          boxShadow: "0 0 0 9999px rgba(7, 8, 10, 0.76)",
+          left: sLeft,
+          top: sTop,
+          width: Math.max(0, sRight - sLeft),
+          height: Math.max(0, sBottom - sTop),
           border: "1px solid var(--signal-orange)",
         }}
       />
       <div
-        className="fixed inset-0"
-        onClick={onClose}
-        style={{ background: "transparent" }}
-        aria-hidden="true"
-      />
-      <div
         className="fixed surface-panel border hairline rounded-[2px] flex flex-col"
-        style={{ left, top, width: CARD_WIDTH, minHeight: cardHeight }}
+        style={{ left, top, width: cardWidth, minHeight: cardHeight }}
       >
         <div className="h-[2px] shrink-0" style={{ background: "var(--signal-orange)" }} />
         <div className="px-4 pt-3 pb-2 flex items-center justify-between border-b hairline">
@@ -189,7 +205,7 @@ export function SystemTour({ open, onClose }: { open: boolean; onClose: () => vo
         </div>
         <div className="p-4 flex-1">
           <div className="text-[14px] font-bold tracking-[0.08em] mb-2">{step.title}</div>
-          <p className="text-[11px] leading-[1.7]" style={{ color: "var(--ink-secondary)" }}>
+          <p className="text-[12px] leading-[1.65]" style={{ color: "var(--ink-secondary)" }}>
             {step.body}
           </p>
           <div
@@ -239,6 +255,7 @@ export function SystemTour({ open, onClose }: { open: boolean; onClose: () => vo
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
