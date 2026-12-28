@@ -15,8 +15,8 @@ An autonomous zero-trust detonation agent for PDFs, ZIP archives, and Python/She
 1. `bulkhead-control` (public `:8080`) pulls files from Box `/Bulkhead-Inbox` via the credential-free **Box Connector**, or accepts an upload / one of 3 safe adversarial demo fixtures.
 2. It transfers the artifact to `bulkhead-chamber` — a private Firecracker microVM with **zero secrets**, a **deny-all outbound egress policy**, and golden checkpoint `v1`.
 3. Static PDF/ZIP forensics, prompt-injection canaries, and isolated behavioral execution emit live JSONL telemetry over SSE.
-4. Deterministic Python rules compute `CLEAN` / `SUSPICIOUS` / `HOSTILE` and `risk_score` (0–100). Managed **OpenRouter** can only draft the dossier summary — it can never override the verdict.
-5. Control exports Fly's real **Egress Audit**, computes the dirty filesystem diff, and calls `POST /restore v1` (~1.5–2s), proving `T-0 hash === T+2 hash` (`0 BYTES PERSISTED`). The Markdown Forensic Dossier is uploaded to Box `/Bulkhead-Verified` with an `OPEN IN BOX` link.
+4. Deterministic Python rules compute `CLEAN` / `SUSPICIOUS` / `HOSTILE` and `risk_score` (0–100). Managed **OpenRouter** can only draft the dossier summary — it can never override the verdict. On the free tier, rate limits may cause the dossier to use the deterministic Markdown fallback instead.
+5. Control exports Fly's real **Egress Audit**, computes the dirty filesystem diff, and calls `POST /restore v1` (~1.5–3.5s), proving `T-0 hash === T+2 hash` (`0 BYTES PERSISTED`). The Markdown Forensic Dossier is uploaded to Box `/Bulkhead-Verified` with an `OPEN IN BOX` link (skipped if the Box gateway is temporarily unreachable; verdicts are unaffected).
 
 Only `bulkhead-control` holds a token, and it is pinned solely to `bulkhead-chamber`; no Box or LLM keys exist on disk or in env vars.
 
