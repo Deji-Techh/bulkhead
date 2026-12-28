@@ -80,11 +80,12 @@ export default function App() {
 
   const refresh = useCallback(async () => {
     try {
-      const [{ status: s, coldWake: woke }, r] = await Promise.all([api.getStatus(), api.getRuns()]);
+      const [{ status: s }, r] = await Promise.all([api.getStatus(), api.getRuns()]);
       setStatus(s);
       setRuns(r);
-      setColdWake(woke);
+      setColdWake(false);
     } catch (err) {
+      setColdWake(false);
       setToast(err instanceof Error ? err.message : "control plane unreachable");
     }
   }, []);
